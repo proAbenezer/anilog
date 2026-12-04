@@ -11,6 +11,13 @@ var (
 	ErrUsernameRequired = errors.New("username is required")
 	ErrEmailRequired = errors.New("password is required")
 	ErrPasswordRequired = errors.New("password is required")
+	ErrInvalidName = errors.New(`name must be 2-100 characters and contains only letters `)
+	ErrInvlaidUsername= errors.New(`username must be 2-100 characters start with letter or underscore and contains only letter, underscore and number`)
+	ErrInvalidEmail = errors.New(`email must be a valid email address and no more 254 characters`)
+	ErrInvalidPassword = errors.New(`passowrd must be 8-20 characters`)
+
+
+
 
 )
 
@@ -28,6 +35,4 @@ type CreateNewUserRquest struct{
 	Username string `json:"username"`
 	Email string `json:"email"`
 	Password string `json:"password"` 
-	CreatedAt time.Time `json:"created_at"`
-
 }

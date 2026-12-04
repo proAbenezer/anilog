@@ -18,11 +18,19 @@ func NewHandler(svc *Service) *Handler{
 }
 
 func (h *Handler)Register(mux *http.ServeMux){
+	mux.HandleFunc("GET /api/v1/user/{id}", h.GetUser)
 	mux.HandleFunc("POST /api/v1/user/", h.CreateUser)
+
 
 }
 func (h *Handler) GetUser(w http.ResponseWriter, r *http.Request){
-
+	ctx := r.Context()
+	id := r.PathValue("id")
+	user, err := h.svc.Get(ctx, id)
+	if err != nil{
+		http.Error(w, err.Error(), http.StatusNotFound)
+	}
+	httpx.JSON(w, http.StatusOK, user)
 }
 func (h *Handler) CreateUser(w http.ResponseWriter, r *http.Request){
 	ctx := r.Context()

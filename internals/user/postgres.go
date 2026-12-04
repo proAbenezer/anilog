@@ -15,12 +15,12 @@ func NewPostgressRepository(db *sql.DB) *PostgresRepository{
 func (r *PostgresRepository) Create(ctx context.Context, u User) error{
 	query := `INSERT INTO 
 	users(id, name, username, email, password, created_at) 
-	VALUES($1, $2, $3, $4, $5, $6)`
+	VALUES($1, $2, $3, $4, $5, $6 )`
 	_, err := 
 	r.db.ExecContext(
 		ctx, 
 		query, 
-		u.ID, 
+		u.ID,
 		u.Name, 
 		u.Username, 
 		u.Email, 

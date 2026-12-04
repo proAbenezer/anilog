@@ -31,21 +31,8 @@ func(s *Service) Get(ctx context.Context, id string)(User,error){
 
 
 func(s *Service) Create(ctx context.Context, payload CreateNewUserRquest)(User,error){
-	if payload.Name == ""{
-		return User{}, ErrNameRequired
-	}
-
-	if payload.Username == ""{
-		return User{}, ErrUsernameRequired 
-	}
-	if payload.Password == ""{
-		return User{}, ErrPasswordRequired 
-	}
-	if payload.Email == "" {
-		return User{}, ErrEmailRequired 
-	}
-
 	hash, err := bcrypt.GenerateFromPassword([]byte(payload.Password), bcrypt.DefaultCost)
+
 	if err != nil {
 		return User{}, err
 	}
@@ -53,7 +40,19 @@ func(s *Service) Create(ctx context.Context, payload CreateNewUserRquest)(User,e
 		ID: uuid.New().String(),
 		Name: payload.Name,
 		Username: payload.Username,
+		Email: payload.Email,
 		Password: string(hash),
+	}
+
+	isValidInput := validateUser(CreateNewUserRquest{		
+		Name: payload.Name,
+		Username: payload.Username,
+		Email: payload.Email,
+		Password: payload.Password,
+
+	})
+	if isValidInput != nil{
+		return User{}, isValidInput
 	}
 
 	err = s.repo.Create(ctx, newUser)

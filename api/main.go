@@ -16,7 +16,7 @@ func main() {
 
 	db, err := openDB(conn)
 	if err != nil{
-		log.Fatal("Failed Conntecting to Database  ", err.Error())
+		log.Fatal("Failed Conntecting to Database: \n", err.Error())
 	
 	}
 	defer db.Close()
@@ -38,6 +38,6 @@ func main() {
 	log.Print("Server running on port: ", srv.Addr)
 	err = srv.ListenAndServe()
 	if err != nil{
-		log.Fatal("Server failed %w ", err)
+		log.Fatal("Server failed: ", err)
 	}
 }
