@@ -1,5 +1,4 @@
 ## Anilog - personal anime watchlist tracker api 
-
 - Database model 
  
    # users 
