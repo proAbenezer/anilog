@@ -27,7 +27,7 @@ func (r *PostgresRepository) ByID(
 	status,
 	score,
 	genres,
-	image_url,
+	images_url,
 	release,
 	created_at,
 	updated_at
@@ -47,7 +47,7 @@ func (r *PostgresRepository) ByID(
 		&a.Status,
 		&a.Score,
 		&a.Genres,
-		&a.ImgageURL,
+		&a.ImagesURL,
 		&a.Release,
 		&a.CreatedAt,
 		&a.UpdatedAt,
@@ -72,7 +72,7 @@ func (r *PostgresRepository) ByTitle(
 	status,
 	score,
 	genres,
-	image_url,
+	images_url,
 	release,
 	created_at,
 	updated_at
@@ -92,7 +92,7 @@ func (r *PostgresRepository) ByTitle(
 		&a.Status,
 		&a.Score,
 		&a.Genres,
-		&a.ImgageURL,
+		&a.ImagesURL,
 		&a.Release,
 		&a.CreatedAt,
 		&a.UpdatedAt,
@@ -114,16 +114,17 @@ func (r *PostgresRepository) Create(
 		mal_id,
 		title,
 		japanese_title,
+		episodes,
 		synopsis,
 		status,
 		score,
 		genres,
-		image_url,
+		images_url,
 		release,
 		created_at,
 		updated_at
 	    )
-		VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+		VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
 		`
 
 	_, err := r.db.ExecContext(
@@ -133,11 +134,12 @@ func (r *PostgresRepository) Create(
 		a.MALID,
 		a.Title,
 		a.JapaneseTitle,
+		a.Episodes,
 		a.Synopsis,
 		a.Status,
 		a.Score,
 		a.Genres,
-		a.ImgageURL,
+		a.ImagesURL,
 		a.Release,
 		a.CreatedAt,
 		a.UpdatedAt,
@@ -173,7 +175,7 @@ func (r *PostgresRepository) Update(
 	status = $4,
 	score = $5,
 	genres = $6,
-	image_url = $7,
+	images_url = $7,
 	release = $8,
 	updated_at = $9
 	WHERE id = $10
@@ -186,7 +188,7 @@ func (r *PostgresRepository) Update(
 		payload.Status,
 		payload.Score,
 		payload.Genres,
-		payload.ImgageURL,
+		payload.ImagesURL,
 		payload.Release,
 		time.Now().UTC(),
 		id,

@@ -49,14 +49,11 @@ func (s *Service) Create(
 	payload CreateWatchlistRequest,
 ) (Watchlist, error) {
 
-	startedAt, err := utils.ParseDate(payload.StartedAt)
+	startedAt, err := utils.ParseDate(&payload.StartedAt)
 	if err != nil {
 		return Watchlist{}, err
 	}
-	completedAt, err := utils.ParseDate(payload.CompletedAt)
-	if err != nil {
-		return Watchlist{}, err
-	}
+
 	newWatchlist := Watchlist{
 		ID:              uuid.New().String(),
 		UserID:          payload.UserID,
@@ -65,13 +62,12 @@ func (s *Service) Create(
 		Status:          payload.Status,
 		Score:           payload.Score,
 		StartedAt:       startedAt,
-		CompletedAt:     completedAt,
+		CompletedAt:     nil,
 		CreatedAt:       time.Now().UTC(),
 		UpdatedAt:       time.Now().UTC(),
 	}
 
-	fmt.Printf("ID: %s, UserId: %s, Anime: %s", newWatchlist.ID, newWatchlist.UserID, newWatchlist.AnimeID)
-	err := s.repo.Create(ctx, newWatchlist)
+	err = s.repo.Create(ctx, newWatchlist)
 	if err != nil {
 		return Watchlist{}, err
 	}
@@ -85,14 +81,16 @@ func (s *Service) Delete(ctx context.Context, id string) (string, error) {
 		return "", err
 	}
 
+	anime, err := s.repo.GetAnime(ctx, watchlist.AnimeID)
+	fmt.Println("anime", anime)
+	if err != nil {
+		return "", err
+	}
 	err = s.repo.Delete(ctx, watchlist.ID)
 	if err != nil {
 		return "", err
 	}
-	anime, err := s.repo.GetAnime(ctx, watchlist.ID)
-	if err != nil {
-		return "", err
-	}
+
 	return anime.Title, nil
 }
 

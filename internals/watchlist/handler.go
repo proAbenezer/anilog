@@ -17,7 +17,7 @@ func NewHandler(svc *Service) *Handler {
 }
 
 func (h *Handler) Register(mux *http.ServeMux) {
-	mux.HandleFunc("GET /wathclist/{id}", h.GetWatchlistByID)
+	mux.HandleFunc("GET /watchlist/{id}", h.GetWatchlistByID)
 	mux.HandleFunc("DELETE /watchlist/{id}", h.DeleteWatchlist)
 	mux.HandleFunc("PATCH /watchlist/{id}", h.UpdateWatchlist)
 	mux.HandleFunc("POST /watchlist/", h.CreateWatchlist)

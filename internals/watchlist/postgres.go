@@ -3,9 +3,8 @@ package watchlist
 import (
 	"context"
 	"database/sql"
-	"time"
-
 	"github.com/proAbenezer/anilog/internals/anime"
+	"time"
 )
 
 type PostgresRepository struct {
@@ -23,8 +22,8 @@ func (r *PostgresRepository) ByID(
 	query := `SELECT
 	id,
 	user_id,
-	anime_id
-	EpisodesWatched,
+	anime_id,
+	episodes_watched,
 	status,
 	score,
 	started_at,
@@ -143,39 +142,36 @@ func (r *PostgresRepository) GetAnime(
 	id string,
 ) (anime.Anime, error) {
 	query := `SELECT
-	a.id,
-	a.mal_id,
-	a.title,
-	a.Japanese_title,
-	a.synopsis,
-	a.status,
-	a.score,
-	a.genres,
-	a.image_url,
-	a.release,
-	a.created_at,
-	a.updated_at
-	FROM watchlist w
-	JOIN anime a on a.id = w.anime_id
+	id,
+	mal_id,
+	title,
+	Japanese_title,
+	synopsis,
+	status,
+	score,
+	genres,
+	image_url,
+	release,
+	created_at,
+	updated_at
+	FROM anime
 	WHERE id = $1
-	ORDER BY SCORE DESC
-	LIMIT 20
 	`
 
 	var a anime.Anime
 	err := r.db.QueryRowContext(ctx, query, id).Scan(
-		a.ID,
-		a.MALID,
-		a.Title,
-		a.JapaneseTitle,
-		a.Synopsis,
-		a.Status,
-		a.Score,
-		a.Genres,
-		a.ImgageURL,
-		a.Release,
-		a.CreatedAt,
-		a.UpdatedAt,
+		&a.ID,
+		&a.MALID,
+		&a.Title,
+		&a.JapaneseTitle,
+		&a.Synopsis,
+		&a.Status,
+		&a.Score,
+		&a.Genres,
+		&a.ImagesURL,
+		&a.Release,
+		&a.CreatedAt,
+		&a.UpdatedAt,
 	)
 	if err != nil {
 		return anime.Anime{}, err
