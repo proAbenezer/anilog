@@ -2,16 +2,15 @@ package watchlist
 
 import (
 	"context"
-	"fmt"
 	"time"
 	"uuid"
 
 	"github.com/proAbenezer/anilog/internals/anime"
-	"github.com/proAbenezer/anilog/internals/utils"
 )
 
 type Repository interface {
 	ByID(ctx context.Context, id string) (Watchlist, error)
+	GetAllWatchlist(ctx context.Context) ([]Watchlist, error)
 	Create(
 		ctx context.Context,
 		payload Watchlist,
@@ -25,6 +24,10 @@ type Repository interface {
 		ctx context.Context,
 		id string,
 	) (anime.Anime, error)
+	GetAnimes(
+		ctx context.Context,
+		id string,
+	) ([]anime.Anime, error)
 }
 
 type Service struct {
@@ -44,30 +47,39 @@ func (s *Service) ByID(ctx context.Context, id string) (Watchlist, error) {
 	return watchlist, nil
 }
 
+func (s *Service) GetAllWatchlist(ctx context.Context) ([]Watchlist, error) {
+	watchlist, err := s.repo.GetAllWatchlist(ctx)
+	if err != nil {
+		return []Watchlist{}, err
+	}
+	return watchlist, nil
+}
+
+func (s *Service) GetAllAnime(
+	ctx context.Context,
+	id string,
+) ([]anime.Anime, error) {
+	animes, err := s.repo.GetAnimes(ctx, id)
+	if err != nil {
+		return []anime.Anime{}, err
+	}
+	return animes, nil
+}
+
 func (s *Service) Create(
 	ctx context.Context,
 	payload CreateWatchlistRequest,
 ) (Watchlist, error) {
 
-	startedAt, err := utils.ParseDate(&payload.StartedAt)
-	if err != nil {
-		return Watchlist{}, err
-	}
-
 	newWatchlist := Watchlist{
-		ID:              uuid.New().String(),
-		UserID:          payload.UserID,
-		AnimeID:         payload.AnimeID,
-		EpisodesWatched: payload.EpisodesWatched,
-		Status:          payload.Status,
-		Score:           payload.Score,
-		StartedAt:       startedAt,
-		CompletedAt:     nil,
-		CreatedAt:       time.Now().UTC(),
-		UpdatedAt:       time.Now().UTC(),
+		ID:        uuid.New().String(),
+		UserID:    payload.UserID,
+		Name:      payload.Name,
+		CreatedAt: time.Now().UTC(),
+		UpdatedAt: time.Now().UTC(),
 	}
 
-	err = s.repo.Create(ctx, newWatchlist)
+	err := s.repo.Create(ctx, newWatchlist)
 	if err != nil {
 		return Watchlist{}, err
 	}
@@ -80,9 +92,7 @@ func (s *Service) Delete(ctx context.Context, id string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-
-	anime, err := s.repo.GetAnime(ctx, watchlist.AnimeID)
-	fmt.Println("anime", anime)
+	anime, err := s.repo.GetAnime(ctx, watchlist.ID)
 	if err != nil {
 		return "", err
 	}

@@ -6,6 +6,7 @@ import (
 	"github.com/proAbenezer/anilog/internals/anime"
 	"github.com/proAbenezer/anilog/internals/user"
 	"github.com/proAbenezer/anilog/internals/watchlist"
+	"github.com/proAbenezer/anilog/internals/watchlistItems"
 )
 
 func (app *Application) routes() http.Handler {
@@ -30,6 +31,13 @@ func (app *Application) routes() http.Handler {
 	watchlistHandler := watchlist.NewHandler(watchlistSvc)
 
 	watchlistHandler.Register(mux)
+
+	//wathclistItems
+	wathclistItemsRepo := watchlistItems.NewPostgressRepository(app.DB)
+	watchlistItemsSvc := watchlistItems.NewSerivce(wathclistItemsRepo)
+	wathclistItemsHandler := watchlistItems.NewHandler(watchlistItemsSvc)
+
+	wathclistItemsHandler.Register(mux)
 
 	return mux
 }

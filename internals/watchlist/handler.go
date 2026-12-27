@@ -17,12 +17,23 @@ func NewHandler(svc *Service) *Handler {
 }
 
 func (h *Handler) Register(mux *http.ServeMux) {
+	mux.HandleFunc("GET /watchlist/", h.GetAllWatchlsits)
 	mux.HandleFunc("GET /watchlist/{id}", h.GetWatchlistByID)
 	mux.HandleFunc("DELETE /watchlist/{id}", h.DeleteWatchlist)
 	mux.HandleFunc("PATCH /watchlist/{id}", h.UpdateWatchlist)
 	mux.HandleFunc("POST /watchlist/", h.CreateWatchlist)
+
 }
 
+func (h *Handler) GetAllWatchlsits(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	wathclists, err := h.svc.GetAllWatchlist(ctx)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusNotFound)
+		return
+	}
+	httpx.JSON(w, http.StatusOK, wathclists)
+}
 func (h *Handler) GetWatchlistByID(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id := r.PathValue("id")

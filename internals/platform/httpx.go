@@ -1,4 +1,4 @@
-package httpx 
+package httpx
 
 import (
 	"encoding/json"
@@ -6,10 +6,10 @@ import (
 	"net/http"
 )
 
-func JSON(w http.ResponseWriter, statusCode int, data any){
+func JSON(w http.ResponseWriter, statusCode int, data any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(statusCode)
-	if err := json.NewEncoder(w).Encode(data); err != nil{
+	if err := json.NewEncoder(w).Encode(data); err != nil {
 		fmt.Println("failed to write JSON response", err)
 	}
 
